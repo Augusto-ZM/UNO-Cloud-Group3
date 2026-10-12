@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars.
+state_bucket = "vaultwarden-tfstate-<ACCOUNT_ID>"
+
+# After the first destroy, paste the snapshot ID printed by
+# `terraform output db_final_snapshot_id` (save it BEFORE destroying).
+# restore_snapshot_id = "vaultwarden-final-1a2b3c4d"

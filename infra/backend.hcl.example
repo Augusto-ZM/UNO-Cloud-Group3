@@ -1,0 +1,6 @@
+# Copy to backend.hcl and fill in the bucket name printed by the bootstrap layer.
+# Used by: terraform init -backend-config=../backend.hcl
+bucket       = "vaultwarden-tfstate-<ACCOUNT_ID>"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true # S3 native state locking (Terraform >= 1.10). No DynamoDB table needed.

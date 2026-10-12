@@ -1,0 +1,3 @@
+# Copy to terraform.tfvars and set your domain.
+domain_name   = "example.xyz"
+app_subdomain = "vault"

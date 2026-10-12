@@ -1,0 +1,94 @@
+# ============================================================
+# Terraform
+# ============================================================
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform.tfstate.lock.info
+*.tfplan
+*.plan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Variable files hold account-specific values. Commit only the examples.
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Backend config shows the bucket name and account ID. Commit only the example.
+backend.hcl
+!backend.hcl.example
+
+# ============================================================
+# Secrets and credentials
+# ============================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+id_rsa*
+id_ed25519*
+secrets/
+secrets.json
+secrets.yaml
+secrets.yml
+secrets.env
+*secret*.json
+*credentials*
+.aws/
+admin-token*
+
+# ============================================================
+# Vaultwarden local testing (Docker)
+# ============================================================
+vw-data/
+data/
+docker-compose.override.yml
+*.sqlite3
+*.sqlite3-*
+*.db
+*.sql
+*.dump
+
+# ============================================================
+# Python (Checkov, scripts)
+# ============================================================
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# ============================================================
+# Logs and temp files
+# ============================================================
+*.log
+*.tmp
+*.bak
+*.swp
+
+# ============================================================
+# Large media (store videos in Drive, not Git)
+# ============================================================
+*.mp4
+*.mov
+*.mkv
+
+# ============================================================
+# OS and editors
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.code-workspace
