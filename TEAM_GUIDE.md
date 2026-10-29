@@ -23,7 +23,7 @@ How we work on the Vaultwarden AWS project. Read this once, then keep it open wh
 
 ## 1. The 7 team rules
 
-1. **Never commit directly to `main`.** Work on your own branch and merge through a pull request.
+1. **Never commit directly to `main` or `develop`.** Work on your own branch and merge into `develop` through a pull request.
 2. **Never use `git push --force`.** It can erase teammates' work.
 3. **Never commit secrets or state.** Check `git status` before every commit. Stop if you see `.tfstate`, `.tfvars`, `backend.hcl`, `.env`, or key files.
 4. **All AWS changes go through Terraform.** Use the console only to look. Hand edits get overwritten and cause drift.
@@ -38,17 +38,20 @@ How we work on the Vaultwarden AWS project. Read this once, then keep it open wh
 A **branch** is your own copy of the code. You can change anything in it without affecting anyone else.
 
 ```
-main ─────●─────────────────●─────────────────●──────   (stable, reviewed code)
-           \               / \               /
-augusto/infra ●───●───●───┘   \             /
-                                \           /
-aleksey/ecs                      ●───●───●─┘
+main ────────●───────────────────────────●──────   (milestone releases)
+              \                         /
+develop ───────●───●───●───●───●───●───┘           (integration)
+                 \         /         \
+augusto/infra     ●───●───┘           \
+                                      \
+aleksey/ecs                            ●───●───┘
 ```
 
-- **`main`** is the shared, working version of the project. **Nobody edits it directly.** Changes reach `main` only through a reviewed pull request.
-- **Your branch** is where you work. Make as many commits as you want there.
-- When your work is ready, open a **pull request (PR)**. A teammate reviews it, then it merges into `main`.
-- Everyone then **pulls** the updated `main` to stay current.
+- **`main`** is stable milestone releases only. **Nobody commits to it, and nobody opens a feature PR into it.** `develop` is merged into `main` only for a milestone (for example, before each Task submission), through a pull request a teammate reviews.
+- **`develop`** is the integration branch. Reviewed feature work lands here.
+- **Your branch** (`yourname/topic`) is where you work. Create it from `develop`. Make as many commits as you want there.
+- When your work is ready, open a **pull request (PR)** into `develop`. A teammate reviews it, then it merges into `develop`.
+- Everyone then **pulls** the updated `develop` to stay current.
 
 ### Branch naming
 
@@ -166,6 +169,8 @@ You should see `Terraform has been successfully initialized!`
 
 ```bash
 cd /c/dev/UNO-Cloud-Group3
+git checkout develop
+git pull
 git checkout -b yourname/topic
 git push -u origin yourname/topic
 ```
@@ -180,10 +185,10 @@ Setup is done.
 
 ```bash
 cd /c/dev/UNO-Cloud-Group3
-git checkout main
+git checkout develop
 git pull                          # get everyone's merged work
 git checkout yourname/topic
-git merge main                    # bring that work into your branch
+git merge develop                 # bring that work into your branch
 ```
 
 ### While you work
@@ -216,12 +221,12 @@ azorr@BlueFrog MINGW64 /c/dev/UNO-Cloud-Group3 (augusto/infra)
 
 ## 5. Opening a pull request
 
-When a piece of work is ready for `main`:
+When a piece of work is ready for `develop`:
 
 1. Push your latest commits: `git push`
 2. Go to `github.com/Augusto-ZM/UNO-Cloud-Group3`
 3. Click the yellow **Compare & pull request** banner, or go to **Pull requests → New pull request**.
-4. Set **base: `main`** ← **compare: `yourname/topic`**
+4. Set **base: `develop`** ← **compare: `yourname/topic`**
 5. Write a title and a short description: what changed, and how you tested it.
 6. On the right, under **Reviewers**, pick a teammate.
 7. Click **Create pull request**.
@@ -234,7 +239,15 @@ When a piece of work is ready for `main`:
 
 ### Merging
 
-After approval, the author clicks **Merge pull request** → **Confirm merge**. Then tell the team in Discord so everyone runs `git pull` on `main`.
+After approval, the author clicks **Merge pull request** → **Confirm merge**. Then tell the team in Discord so everyone runs `git pull` on `develop`.
+
+### Releasing to main (milestones)
+
+`develop` is merged into `main` only for milestones, for example before each Task submission.
+
+1. Open a pull request with **base: `main`** ← **compare: `develop`**.
+2. A teammate reviews it.
+3. After approval, merge, then tell the team in Discord.
 
 ### Merge conflicts
 
@@ -245,7 +258,7 @@ A conflict means two people changed the same lines. Git marks them like this:
 your version
 =======
 their version
->>>>>>> main
+>>>>>>> develop
 ```
 
 Keep the correct lines, delete the three marker lines, save, then:
@@ -273,6 +286,8 @@ Not sure? Ask in Discord before guessing.
 Everyone works in **`infra/ephemeral/`**. App code (ECS, EFS, ALB) goes in that folder too.
 
 ### Start a session
+
+Run `terraform apply` from an up-to-date `develop` branch, or from a feature branch created from it. Never apply from `main`. An apply from `main` can destroy resources that exist only on `develop`.
 
 Post in Discord first: *"Applying ephemeral."*
 
@@ -348,11 +363,12 @@ The VPC with `172.31.0.0/16` is the AWS default VPC. It's not ours; leave it alo
 | Command | What it does |
 |---------|--------------|
 | `git status` | Shows what changed and which branch you're on |
-| `git checkout main` | Switches to `main` |
+| `git checkout main` | Switches to `main` (milestone releases) |
+| `git checkout develop` | Switches to `develop` |
 | `git checkout yourname/topic` | Switches to your branch |
 | `git checkout -b yourname/new-topic` | Creates a new branch and switches to it |
 | `git pull` | Downloads the latest commits for the current branch |
-| `git merge main` | Brings `main`'s changes into your current branch |
+| `git merge develop` | Brings `develop`'s changes into your current branch |
 | `git add .` | Stages all changes for the next commit |
 | `git commit -m "message"` | Saves staged changes as a commit |
 | `git push` | Uploads your commits to GitHub |
